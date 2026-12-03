@@ -1,0 +1,373 @@
+{
+  "vazduhoplov-4": [
+    {
+      "label": "Slika 1",
+      "path": "figures/vazduhoplov/1.png"
+    }
+  ],
+  "vazduhoplov-21": [
+    {
+      "label": "Slika 2",
+      "path": "figures/vazduhoplov/2.png"
+    }
+  ],
+  "vazduhoplov-22": [
+    {
+      "label": "Slika 3",
+      "path": "figures/vazduhoplov/3.png"
+    }
+  ],
+  "vazduhoplov-23": [
+    {
+      "label": "Slika 4",
+      "path": "figures/vazduhoplov/4.png"
+    }
+  ],
+  "vazduhoplov-24": [
+    {
+      "label": "Slika 5",
+      "path": "figures/vazduhoplov/5.png"
+    }
+  ],
+  "vazduhoplov-35": [
+    {
+      "label": "Slika 6",
+      "path": "figures/vazduhoplov/6.png"
+    }
+  ],
+  "vazduhoplov-36": [
+    {
+      "label": "Slika 7",
+      "path": "figures/vazduhoplov/7.png"
+    }
+  ],
+  "performanse-18": [
+    {
+      "label": "Slika 1",
+      "path": "figures/performanse/1.png"
+    }
+  ],
+  "performanse-19": [
+    {
+      "label": "Slika 1",
+      "path": "figures/performanse/1.png"
+    }
+  ],
+  "performanse-20": [
+    {
+      "label": "Slika 1",
+      "path": "figures/performanse/1.png"
+    }
+  ],
+  "meteorologija-99": [
+    {
+      "label": "Slika 1",
+      "path": "figures/meteorologija/1.png"
+    }
+  ],
+  "meteorologija-100": [
+    {
+      "label": "Slika 2",
+      "path": "figures/meteorologija/2.png"
+    }
+  ],
+  "meteorologija-101": [
+    {
+      "label": "Slika 4",
+      "path": "figures/meteorologija/4.png"
+    }
+  ],
+  "meteorologija-102": [
+    {
+      "label": "Slika 5",
+      "path": "figures/meteorologija/5.png"
+    }
+  ],
+  "meteorologija-103": [
+    {
+      "label": "Slika 6",
+      "path": "figures/meteorologija/6.png"
+    }
+  ],
+  "meteorologija-104": [
+    {
+      "label": "Slika 10",
+      "path": "figures/meteorologija/10.png"
+    }
+  ],
+  "meteorologija-105": [
+    {
+      "label": "Slika PPL Meteo-14"
+    }
+  ],
+  "meteorologija-122": [
+    {
+      "label": "Slika 15",
+      "path": "figures/meteorologija/15.png"
+    }
+  ],
+  "navigacija-5": [
+    {
+      "label": "Slika 1",
+      "path": "figures/navigacija/1.png"
+    }
+  ],
+  "navigacija-25": [
+    {
+      "label": "Slika 2",
+      "path": "figures/navigacija/2.png"
+    }
+  ],
+  "navigacija-26": [
+    {
+      "label": "Slika 2",
+      "path": "figures/navigacija/2.png"
+    }
+  ],
+  "navigacija-27": [
+    {
+      "label": "Slika 2",
+      "path": "figures/navigacija/2.png"
+    }
+  ],
+  "navigacija-28": [
+    {
+      "label": "Slika 3",
+      "path": "figures/navigacija/3.png"
+    }
+  ],
+  "navigacija-35": [
+    {
+      "label": "Slika 4",
+      "path": "figures/navigacija/4.png"
+    }
+  ],
+  "navigacija-36": [
+    {
+      "label": "Slika 4",
+      "path": "figures/navigacija/4.png"
+    }
+  ],
+  "navigacija-37": [
+    {
+      "label": "Slika 4",
+      "path": "figures/navigacija/4.png"
+    }
+  ],
+  "procedure-77": [
+    {
+      "label": "Slika 1",
+      "path": "figures/procedure/1.png"
+    }
+  ],
+  "teorija-letenja-1": [
+    {
+      "label": "Slika 1",
+      "path": "figures/teorija-letenja/1.png"
+    }
+  ],
+  "teorija-letenja-2": [
+    {
+      "label": "Slika 1",
+      "path": "figures/teorija-letenja/1.png"
+    }
+  ],
+  "teorija-letenja-3": [
+    {
+      "label": "Slika 1",
+      "path": "figures/teorija-letenja/1.png"
+    }
+  ],
+  "teorija-letenja-4": [
+    {
+      "label": "Slika 1",
+      "path": "figures/teorija-letenja/1.png"
+    }
+  ],
+  "teorija-letenja-5": [
+    {
+      "label": "Slika 1",
+      "path": "figures/teorija-letenja/1.png"
+    }
+  ],
+  "teorija-letenja-6": [
+    {
+      "label": "Slika 3",
+      "path": "figures/teorija-letenja/3.png"
+    }
+  ],
+  "teorija-letenja-7": [
+    {
+      "label": "Slika 3",
+      "path": "figures/teorija-letenja/3.png"
+    }
+  ],
+  "teorija-letenja-8": [
+    {
+      "label": "Slika 4",
+      "path": "figures/teorija-letenja/4.png"
+    }
+  ],
+  "teorija-letenja-9": [
+    {
+      "label": "Slika 5",
+      "path": "figures/teorija-letenja/5.png"
+    }
+  ],
+  "teorija-letenja-10": [
+    {
+      "label": "Slika 6",
+      "path": "figures/teorija-letenja/6.png"
+    }
+  ],
+  "teorija-letenja-11": [
+    {
+      "label": "Slika 7",
+      "path": "figures/teorija-letenja/7.png"
+    }
+  ],
+  "teorija-letenja-12": [
+    {
+      "label": "Slika 19",
+      "path": "figures/teorija-letenja/19.png"
+    }
+  ],
+  "teorija-letenja-15": [
+    {
+      "label": "Slika 8",
+      "path": "figures/teorija-letenja/8.png"
+    }
+  ],
+  "teorija-letenja-16": [
+    {
+      "label": "Slika 8",
+      "path": "figures/teorija-letenja/8.png"
+    }
+  ],
+  "teorija-letenja-17": [
+    {
+      "label": "Slika 8",
+      "path": "figures/teorija-letenja/8.png"
+    }
+  ],
+  "teorija-letenja-20": [
+    {
+      "label": "Slika 15",
+      "path": "figures/teorija-letenja/15.png"
+    }
+  ],
+  "teorija-letenja-21": [
+    {
+      "label": "Slika 17",
+      "path": "figures/teorija-letenja/17.png"
+    }
+  ],
+  "teorija-letenja-22": [
+    {
+      "label": "Slika 16",
+      "path": "figures/teorija-letenja/16.png"
+    }
+  ],
+  "teorija-letenja-23": [
+    {
+      "label": "Slika 18",
+      "path": "figures/teorija-letenja/18.png"
+    }
+  ],
+  "teorija-letenja-28": [
+    {
+      "label": "Slika 9",
+      "path": "figures/teorija-letenja/9.png"
+    }
+  ],
+  "teorija-letenja-29": [
+    {
+      "label": "Slika 9",
+      "path": "figures/teorija-letenja/9.png"
+    }
+  ],
+  "teorija-letenja-30": [
+    {
+      "label": "Slika 9",
+      "path": "figures/teorija-letenja/9.png"
+    }
+  ],
+  "teorija-letenja-31": [
+    {
+      "label": "Slika 9",
+      "path": "figures/teorija-letenja/9.png"
+    }
+  ],
+  "teorija-letenja-32": [
+    {
+      "label": "Slika 10",
+      "path": "figures/teorija-letenja/10.png"
+    }
+  ],
+  "teorija-letenja-33": [
+    {
+      "label": "Slika 10",
+      "path": "figures/teorija-letenja/10.png"
+    }
+  ],
+  "teorija-letenja-35": [
+    {
+      "label": "Slika 11",
+      "path": "figures/teorija-letenja/11.png"
+    }
+  ],
+  "teorija-letenja-36": [
+    {
+      "label": "Slika 12",
+      "path": "figures/teorija-letenja/12.png"
+    }
+  ],
+  "teorija-letenja-37": [
+    {
+      "label": "Slika 13",
+      "path": "figures/teorija-letenja/13.png"
+    }
+  ],
+  "teorija-letenja-40": [
+    {
+      "label": "Slika 14",
+      "path": "figures/teorija-letenja/14.png"
+    }
+  ],
+  "komunikacije-92": [
+    {
+      "label": "Slika 1",
+      "path": "figures/komunikacije/1.png"
+    }
+  ],
+  "komunikacije-93": [
+    {
+      "label": "Slika 1",
+      "path": "figures/komunikacije/1.png"
+    }
+  ],
+  "komunikacije-94": [
+    {
+      "label": "Slika 1",
+      "path": "figures/komunikacije/1.png"
+    }
+  ],
+  "komunikacije-95": [
+    {
+      "label": "Slika 1",
+      "path": "figures/komunikacije/1.png"
+    }
+  ],
+  "komunikacije-96": [
+    {
+      "label": "Slika 1",
+      "path": "figures/komunikacije/1.png"
+    }
+  ],
+  "komunikacije-97": [
+    {
+      "label": "Slika 1",
+      "path": "figures/komunikacije/1.png"
+    }
+  ]
+}

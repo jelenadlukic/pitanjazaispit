@@ -1,0 +1,285 @@
+import { optionsFor, recordAnswer, roundFor, statistics } from "./quiz.js";
+
+const app = document.querySelector("#app");
+const storageKey = "letacki-kviz-progress-v1";
+const letters = "ABCD";
+const progress = loadProgress();
+let subjects;
+let all;
+let figures = {};
+let session;
+let storageWarning = false;
+
+function loadProgress() {
+  try {
+    return JSON.parse(localStorage.getItem(storageKey)) || {};
+  } catch {
+    return {};
+  }
+}
+
+function el(tag, className = "", text = "") {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text) element.textContent = text;
+  return element;
+}
+
+function button(label, action, secondary = false) {
+  const b = el("button", secondary ? "btn secondary" : "btn", label);
+  b.type = "button";
+  b.addEventListener("click", action);
+  return b;
+}
+
+function setView(view, focus = true) {
+  app.replaceChildren(view);
+  app.setAttribute("aria-busy", "false");
+  if (focus) {
+    const heading = view.querySelector("h1, h2");
+    heading.tabIndex = -1;
+    heading.focus();
+    window.scrollTo(0, 0);
+  }
+}
+
+function meter(value, total, label) {
+  const bar = el("progress");
+  bar.value = value;
+  bar.max = Math.max(1, total);
+  bar.setAttribute("aria-label", label);
+  return bar;
+}
+
+function accuracy(stats) {
+  return stats.attempts ? `${Math.round(100 * stats.correct / stats.attempts)}%` : "—";
+}
+
+function dashboard(focus = true) {
+  session = null;
+  const total = statistics(all.questions, progress);
+  const view = el("div");
+  const hero = el("section", "hero");
+  const metrics = el("div", "metrics");
+  for (const [value, label] of [
+    [`${total.seen} / ${total.total}`, "Prošla si"],
+    [`${total.mastered} / ${total.total}`, "Savladano"],
+    [accuracy(total), "Tačnost"],
+  ]) {
+    const metric = el("div", "metric");
+    metric.append(el("strong", "", value), el("span", "", label));
+    metrics.append(metric);
+  }
+  const actions = el("div", "row");
+  actions.append(button("Vežbaj sve oblasti", () => setup(all)));
+  hero.append(
+    el("h1", "", "Teorijski letački ispit"),
+    el("p", "", "Izaberi oblast i vežbaj u rundama do 20 pitanja."),
+    metrics,
+    actions,
+  );
+  const head = el("div", "section-head");
+  head.append(
+    el("h2", "", "Oblasti"),
+    el("p", "muted", "Pitanje je savladano kada na njega odgovoriš tačno dva puta zaredom."),
+  );
+  const grid = el("div", "grid");
+  for (const subject of subjects.values()) {
+    const stats = statistics(subject.questions, progress);
+    const card = el("article", "subject");
+    const title = el("h3");
+    const opener = button(subject.name, () => setup(subject));
+    opener.className = "subject-button";
+    title.append(opener);
+    card.append(
+      title,
+      meter(stats.mastered, stats.total, `Savladano pitanja u oblasti ${subject.name}`),
+      el("small", "", `Savladano ${stats.mastered}/${stats.total} · Prošla si ${stats.seen}/${stats.total}`),
+      el("small", "", `Tačnost ${accuracy(stats)} · Poslednji put netačno ${stats.missed}`),
+    );
+    grid.append(card);
+  }
+  view.append(hero, head, grid);
+  setView(view, focus);
+}
+
+function layout(back, backLabel) {
+  const view = el("div", "flow");
+  view.append(button(backLabel, back, true));
+  const panel = el("section", "panel");
+  view.append(panel);
+  return { view, panel };
+}
+
+function setup(subject) {
+  session = null;
+  const stats = statistics(subject.questions, progress);
+  const { view, panel } = layout(dashboard, "Sve oblasti");
+  const title = el("h2", "quiz-title", subject.name);
+  const details = el("p", "setup-stats", `Prošla si ${stats.seen}/${stats.total} · Savladano ${stats.mastered}/${stats.total} · Tačnost ${accuracy(stats)}`);
+  const actions = el("div", "row");
+  const learn = button("Nastavi učenje", () => start(subject, "learn"));
+  learn.disabled = stats.mastered === stats.total;
+  const missed = button(`Ponovi greške (${stats.missed})`, () => start(subject, "missed"), true);
+  missed.disabled = stats.missed === 0;
+  actions.append(learn, missed, button("Nasumična runda", () => start(subject, "mixed"), true));
+  panel.append(title, details, meter(stats.mastered, stats.total, "Savladana pitanja"), actions);
+  panel.append(el("p", "muted", stats.mastered === stats.total
+    ? "Savladala si sva pitanja u ovoj oblasti. Možeš da ih proveriš u nasumičnoj rundi."
+    : "Učenje prvo prikazuje greške, zatim nova pitanja i ona na koja si jednom tačno odgovorila."));
+  setView(view);
+}
+
+function start(subject, mode) {
+  const queue = roundFor(subject.questions, progress, mode);
+  if (!queue.length) return setup(subject);
+  beginRound(subject, mode, queue);
+}
+
+function beginRound(subject, mode, queue) {
+  session = { subject, mode, queue, index: 0, correct: 0, revealed: 0, wrong: [], controls: [] };
+  showQuestion();
+}
+
+function showQuestion() {
+  const { subject, queue, index } = session;
+  const question = queue[index];
+  const options = optionsFor(question);
+  const correctIndex = options.findIndex(option => option.correct);
+  const { view, panel } = layout(() => setup(subject), "Pregled oblasti");
+  const meta = el("div", "quiz-meta");
+  meta.append(
+    el("span", "", `${subjects.get(question.subject).name} · br. ${question.number}`),
+    el("span", "", `U rundi ${index + 1}/${queue.length}`),
+  );
+  const answers = el("div", "answers");
+  const feedback = el("p", "feedback");
+  feedback.setAttribute("role", "status");
+  const next = button(index + 1 === queue.length ? "Prikaži rezultat" : "Sledeće pitanje", () => {
+    session.index++;
+    if (session.index < queue.length) showQuestion();
+    else finish();
+  });
+  next.disabled = true;
+  const reveal = button("Prikaži tačan odgovor", () => grade(null), true);
+  const actions = el("div", "row");
+  actions.append(reveal, next);
+
+  function grade(choice) {
+    if (!next.disabled) return;
+    const revealed = choice === null;
+    const correct = choice === correctIndex;
+    for (const control of controls) control.disabled = true;
+    controls[correctIndex].classList.add("correct");
+    controls[correctIndex].append(el("span", "answer-text", "Tačan odgovor"));
+    if (revealed) {
+      session.revealed++;
+    } else {
+      session.correct += Number(correct);
+      if (!correct) {
+        controls[choice].classList.add("wrong");
+        controls[choice].append(el("span", "answer-text", "Tvoj odgovor"));
+        session.wrong.push(question);
+      }
+      progress[question.id] = recordAnswer(progress[question.id], correct);
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(progress));
+      } catch {
+        storageWarning = true;
+      }
+    }
+    feedback.classList.toggle("error", !correct && !revealed);
+    const prefix = correct ? "Tačno! " : "";
+    feedback.textContent = `${prefix}Tačan odgovor je ${letters[correctIndex]}: ${options[correctIndex].text}`;
+    if (revealed) feedback.textContent += " Otkrivanje se ne računa kao pokušaj.";
+    if (storageWarning) feedback.textContent += " Pregledač trenutno ne može da sačuva napredak.";
+    reveal.disabled = true;
+    next.disabled = false;
+    next.focus({ preventScroll: true });
+  }
+
+  const controls = options.map((option, choice) => {
+    const b = el("button", "answer");
+    b.type = "button";
+    b.append(el("span", "letter", letters[choice]), el("span", "answer-text", option.text));
+    b.addEventListener("click", () => grade(choice));
+    return b;
+  });
+  answers.append(...controls);
+  panel.append(meta, meter(index, queue.length, "Napredak kroz rundu"), el("h2", "quiz-title", question.question));
+  const related = figures[question.id];
+  if (related?.length) {
+    const gallery = el("div", "figures");
+    for (const figure of related) {
+      if (!figure.path) {
+        gallery.append(el("p", "muted", `${figure.label} nedostaje u izvornom PDF-u. Opis karte je u pitanju.`));
+        continue;
+      }
+      const link = el("a");
+      link.href = figure.path;
+      link.target = "_blank";
+      link.rel = "noopener";
+      const image = el("img");
+      image.src = figure.path;
+      image.alt = `${figure.label} — otvori za uvećanje`;
+      link.append(image);
+      gallery.append(link);
+    }
+    panel.append(gallery);
+  }
+  panel.append(answers, feedback, actions);
+  session.controls = controls;
+  setView(view);
+}
+
+function finish() {
+  const { subject, mode, queue, correct, revealed, wrong } = session;
+  session = null;
+  const { view, panel } = layout(() => setup(subject), "Pregled oblasti");
+  const actions = el("div", "row");
+  actions.append(button("Nova runda", () => start(subject, mode), true));
+  if (wrong.length) {
+    actions.prepend(button("Ponovi greške iz runde", () => beginRound(subject, mode, roundFor(wrong, progress, "mixed"))));
+  }
+  const attempted = queue.length - revealed;
+  const result = attempted ? `Tačno ${correct} od ${attempted} · ${Math.round(100 * correct / attempted)}%` : "Nema ocenjenih odgovora u ovoj rundi.";
+  panel.append(
+    el("h2", "quiz-title", "Rezultat runde"),
+    el("p", "", result),
+    actions,
+  );
+  if (revealed) panel.insertBefore(el("p", "muted", `Otkriveni odgovori: ${revealed}`), actions);
+  setView(view);
+}
+
+document.addEventListener("keydown", event => {
+  if (!session || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+  const index = /^[1-4]$/.test(event.key) ? Number(event.key) - 1 : letters.indexOf(event.key.toUpperCase());
+  const control = session.controls[index];
+  if (control && !control.disabled) {
+    event.preventDefault();
+    control.click();
+  }
+});
+
+async function load() {
+  const response = await fetch("questions.json");
+  if (!response.ok) throw new Error("Baza pitanja nije dostupna.");
+  const data = await response.json();
+  subjects = new Map(data.subjects.map(subject => [subject.id, subject]));
+  all = { id: "all", name: "Sve oblasti", questions: data.subjects.flatMap(subject => subject.questions) };
+  try {
+    const figureResponse = await fetch("figures.json");
+    if (figureResponse.ok) figures = await figureResponse.json();
+  } catch {
+    // The quiz is still usable when a figure asset is unavailable.
+  }
+  dashboard(false);
+}
+
+load().catch(() => {
+  app.setAttribute("aria-busy", "false");
+  const message = el("p", "", "Pitanja se nisu učitala. Osveži stranicu da pokušaš ponovo.");
+  message.setAttribute("role", "alert");
+  app.replaceChildren(message);
+});
