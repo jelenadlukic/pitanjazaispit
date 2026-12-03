@@ -59,6 +59,12 @@
       "path": "figures/performanse/1.png"
     }
   ],
+  "performanse-21": [
+    {
+      "label": "Slika 1",
+      "path": "figures/performanse/1.png"
+    }
+  ],
   "meteorologija-99": [
     {
       "label": "Slika 1",
@@ -97,7 +103,8 @@
   ],
   "meteorologija-105": [
     {
-      "label": "Slika PPL Meteo-14"
+      "label": "Slika PPL Meteo-5 (oznaka ciklona)",
+      "path": "figures/meteorologija/5.png"
     }
   ],
   "meteorologija-122": [

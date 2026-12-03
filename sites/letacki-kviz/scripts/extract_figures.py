@@ -1,5 +1,6 @@
 import json
 import re
+from itertools import permutations
 from pathlib import Path
 
 import pdfplumber
@@ -7,7 +8,7 @@ import pdfplumber
 from extract_questions import OUTPUT, SOURCE_DIR
 
 
-# Figure numbers in left-to-right or top-to-bottom order on each PDF page.
+# Expected figure numbers on each PDF page.
 FIGURES = {
     "vazduhoplov": {7: [1, 2], 8: [3, 4], 9: [5, 6], 10: [7]},
     "performanse": {6: [1]},
@@ -22,7 +23,25 @@ FIGURES = {
 }
 
 FIGURE_REF = re.compile(r"(?:sl(?:ik|ic)\w+\s+br\.?\s*|PPL\s+(?:Meteo|Kom)-)(\d+)", re.I)
+CAPTION = r"Slika\s+(?:br\.?\s*|PPL\s+(?:Meteo|Kom)-)(\d+)"
 DIST = OUTPUT.parent
+
+
+def pair_captions(page, labels):
+    captions = page.search(CAPTION, x_tolerance=1, y_tolerance=3, case=False)
+    if sorted(int(item["groups"][0]) for item in captions) != sorted(labels):
+        raise ValueError("PDF captions do not match the expected figure numbers")
+    if len(page.images) != len(captions):
+        raise ValueError("PDF image count differs from the number of captions")
+
+    def distance(pair):
+        caption, picture = pair
+        caption_x = (caption["x0"] + caption["x1"]) / 2
+        outside = max(picture["x0"] - caption_x, caption_x - picture["x1"], 0)
+        return abs(caption["top"] - picture["bottom"]) + outside
+
+    aligned = min(permutations(page.images), key=lambda images: sum(map(distance, zip(captions, images))))
+    return [(int(caption["groups"][0]), picture) for caption, picture in zip(captions, aligned)]
 
 
 def extract_assets(subject):
@@ -32,16 +51,7 @@ def extract_assets(subject):
     with pdfplumber.open(SOURCE_DIR / subject["source"]) as pdf:
         for page_number, labels in FIGURES[subject["id"]].items():
             page = pdf.pages[page_number - 1]
-            if subject["id"] == "meteorologija":
-                # The symbols on page 28 share a row above the weather chart.
-                images = sorted(page.images, key=lambda image: (image["top"] > 170, image["x0"]))
-                if page_number == 27:
-                    images.sort(key=lambda image: image["top"])
-            else:
-                images = sorted(page.images, key=lambda image: image["x0"])
-            if len(images) != len(labels):
-                raise ValueError(f"{subject['source']} page {page_number}: figure count mismatch")
-            for label, image in zip(labels, images):
+            for label, image in pair_captions(page, labels):
                 bounds = (image["x0"], image["top"], image["x1"], image["bottom"])
                 path = folder / f"{label}.png"
                 page.crop(bounds).to_image(resolution=180, antialias=True).save(path)
@@ -58,13 +68,18 @@ def main():
         assets = extract_assets(subject)
         for question in subject["questions"]:
             labels = {int(value) for value in FIGURE_REF.findall(question["question"])}
+            if question["id"] == "performanse-21":
+                labels.add(1)
             if labels:
                 references[question["id"]] = []
                 for label in sorted(labels):
                     if label not in assets:
                         if question["id"] != "meteorologija-105" or label != 14:
                             raise ValueError(f"{question['id']}: missing figure {label}")
-                        references[question["id"]].append({"label": "Slika PPL Meteo-14"})
+                        references[question["id"]].append({
+                            "label": "Slika PPL Meteo-5 (oznaka ciklona)",
+                            "path": assets[5]["path"],
+                        })
                     else:
                         references[question["id"]].append(assets[label])
     (DIST / "figures.json").write_text(json.dumps(references, indent=2) + "\n", encoding="utf-8")

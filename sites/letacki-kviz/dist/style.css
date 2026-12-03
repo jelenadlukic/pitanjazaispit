@@ -71,10 +71,15 @@ progress::-moz-progress-bar { background: var(--primary); }
 .answer-text + .answer-text { grid-column: 2; font-weight: 750; font-size: .875rem; padding-top: 0; }
 .answer.correct { border-color: #237858; background: #e3f7ec; }
 .answer.wrong { border-color: #ad3f39; background: #fdeceb; }
+.answer.disputed { border-color: #927137; background: #f9f0d8; }
 .answer.correct .letter { background: #c1ecd7; }
 .answer.wrong .letter { background: #f4cbc8; }
 .feedback { color: var(--primary); font-weight: 750; min-height: 1.55rem; }
 .feedback.error { color: #8e302a; }
+.explanation { padding: .9rem 1rem; background: #eaf6f1; border: 1px solid #a4c9bc; border-radius: .65rem; }
+.explanation.notice { background: #faf3e1; border-color: #d9c48e; }
+.explanation p { margin-top: .35rem; }
+.explanation a { display: inline-block; margin-top: .45rem; font-size: .875rem; }
 .figures { display: grid; gap: .5rem; }
 .figures a { display: block; }
 .figures img { display: block; max-width: 100%; max-height: 28rem; object-fit: contain; border: 1px solid var(--border); border-radius: .5rem; }
